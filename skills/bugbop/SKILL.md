@@ -64,6 +64,8 @@ Values: status is `new`, `open`, `needs_info`, `fixed`, `wont_fix`, `duplicate` 
 
 Text fields (`description`, `content`, `internal_notes`, `ai_triage`) are Markdown, both ways. Access request `message`, `acceptance_message` and `rejection_reason` are plain text: no Markdown, just line breaks.
 
+Screenshots and files in that Markdown link to `https://bugbop.com/rails/active_storage/...`. Fetch them without the token (never send it there): the signed ID in the path is the credential. They redirect to `images.bugbop.com` (images) or a presigned `bugbop-production-user-uploads.s3.amazonaws.com` link that lasts a few minutes (files), so download straight away and allow those hosts if your sandbox restricts outbound requests.
+
 ## Submitting a report
 
 On programs without AI triage you get `201` and the report. On programs with AI triage you get `202` and a submission. Poll `GET /report_submissions/:id` every few seconds until `status` isn't `pending`:
