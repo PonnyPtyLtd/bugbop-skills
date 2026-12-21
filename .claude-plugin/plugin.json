@@ -1,0 +1,15 @@
+{
+  "name": "bugbop",
+  "displayName": "Bugbop",
+  "version": "1.0.0",
+  "description": "Triage, comment on and sync Bugbop bug bounty reports through the Bugbop REST API",
+  "author": {
+    "name": "Ponny Pty Ltd",
+    "email": "hello@bugbop.com",
+    "url": "https://bugbop.com"
+  },
+  "homepage": "https://bugbop.com/docs/api",
+  "repository": "https://github.com/PonnyPtyLtd/bugbop-skills",
+  "license": "MIT",
+  "keywords": ["bug-bounty", "security", "vulnerability-disclosure", "triage", "bugbop"]
+}

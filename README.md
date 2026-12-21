@@ -37,6 +37,22 @@ An LLM agent isn't deterministic. It can misread a report or get a severity wron
 
 Start with a `read`-only token and see how it behaves on your reports before you give it `write`. Treat what it says about a bug the way you'd treat a new triager's opinion: useful, and worth checking.
 
+## What it runs and what it sends
+
+The plugin is one skill (`skills/bugbop/SKILL.md`) and one Python script (`skills/bugbop/scripts/bugbop.py`). It has no hooks, no MCP servers and no dependencies, and it installs nothing.
+
+- **What runs:** the agent runs `python3 skills/bugbop/scripts/bugbop.py` with an HTTP method and an API path. Nothing runs in the background or on install.
+- **Where it connects:** only the Bugbop REST API at `https://bugbop.com/api/v1`. If you set `BUGBOP_URL` (for a self-hosted or test instance), it uses that host instead. The script refuses to send your token anywhere else, including when a server redirects.
+- **What it sends:** your `BUGBOP_TOKEN` in the `Authorization` header, plus whatever the request is for: filters when listing reports, and the text of comments, internal notes, status and severity changes, new reports, access request decisions and webhook settings when you ask it to write. It sends nothing to Anthropic, Ponny Pty Ltd or anyone else beyond those Bugbop API calls.
+- **What it reads:** the `BUGBOP_TOKEN` and `BUGBOP_URL` environment variables, and a JSON file only when you pass one with `--data @file.json`. It reads no other files or credentials.
+- **What it stores:** nothing. Responses are printed for the agent and not saved.
+
+What Bugbop does with the data is in its [privacy policy](https://bugbop.com/privacy).
+
+## Support
+
+Email [hello@bugbop.com](mailto:hello@bugbop.com) or open an issue on this repository. API documentation is at [bugbop.com/docs/api](https://bugbop.com/docs/api).
+
 ## The script
 
 `skills/bugbop/scripts/bugbop.py` is a tiny client with no dependencies, and it works fine on its own:
