@@ -11,11 +11,7 @@
     {
       "name": "bugbop",
       "description": "Triage, comment on and sync Bugbop bug reports through the Bugbop REST API",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./skills/bugbop"
-      ]
+      "source": "./"
     }
   ]
 }
