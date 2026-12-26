@@ -53,6 +53,8 @@ The MCP server is at `https://bugbop.com/mcp` and does nothing until you sign in
 - **What it reads:** the `BUGBOP_TOKEN` and `BUGBOP_URL` environment variables, and a JSON file only when you pass one with `--data @file.json`. It reads no other files or credentials.
 - **What it stores:** nothing. Responses are printed for the agent and not saved.
 
+The `mcp-only` folder is the version for Claude's plugin directory: the MCP server and the skill, without the script. When you change `skills/bugbop/SKILL.md`, make the same change there.
+
 What Bugbop does with the data is in its [privacy policy](https://bugbop.com/privacy).
 
 ## Support
