@@ -98,7 +98,7 @@ The same goes for "already fixed": find the commit, say when it shipped, and clo
 
 ## Read prior rulings before closing
 
-Staff see `suspected_duplicate_of_id` on each report. Before closing anything as a duplicate or not applicable, fetch that report's comments and read what staff said. If the program has already ruled on the same behaviour, say so, link the earlier report by its short id and reuse the reasoning. Consistent answers are faster to write and harder to argue with.
+Staff see `suspected_duplicate_of_id` on each report. It's filled in shortly after the report is created, so `null` on a new report can mean the check hasn't finished. The AI judges a report covering several bugs by its main one, so read the whole report before closing it. Before closing anything as a duplicate or not applicable, fetch that report's comments and read what staff said. If the program has already ruled on the same behaviour, say so, link the earlier report by its short id and reuse the reasoning. Consistent answers are faster to write and harder to argue with.
 
 When reports from different accounts reference each other's report ids, share phrasing, or cite the same test email, tell the user they look like one person. Don't act on it.
 
