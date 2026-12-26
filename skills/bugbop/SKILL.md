@@ -86,7 +86,7 @@ Paths for the script. The notes on fields, filters and roles hold for the MCP to
 | GET | `/notifications` | `unread=true` for unread only |
 | POST | `/notifications/mark_as_read` | Optional `ids` array |
 
-**Not available through the API or MCP:** paying or changing a bounty, editing a program's description or settings, deleting anything but webhooks and reporter blocks, suspending users, and requesting access to a restricted program (hunters do that on the program's page, `https://bugbop.com/programs/<program_id>`). Send the user to the web form instead: bounties go on `https://bugbop.com/programs/<program_id>/reports/<report_id>/edit`, program text on `https://bugbop.com/programs/<program_id>/edit`.
+**Not available through the API or MCP:** paying or changing a bounty, editing a program's description or settings, deleting anything but webhooks and reporter blocks, banning or suspending users, and requesting access to a restricted program (hunters do that on the program's page, `https://bugbop.com/programs/<program_id>`). Send the user to the web form instead: bounties go on `https://bugbop.com/programs/<program_id>/reports/<report_id>/edit`, program text on `https://bugbop.com/programs/<program_id>/edit`.
 
 Values: status is `new`, `open`, `needs_info`, `fixed`, `wont_fix`, `duplicate` or `not_applicable`. Severity is `low`, `medium`, `high` or `critical`. Setting `status` to `duplicate` needs a `duplicate_of_id`.
 
