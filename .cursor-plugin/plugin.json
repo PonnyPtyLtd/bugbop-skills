@@ -1,0 +1,15 @@
+{
+  "name": "bugbop",
+  "version": "1.1.0",
+  "description": "Read, triage and reply to Bugbop bug bounty reports, through Bugbop's MCP server or REST API",
+  "author": {
+    "name": "Ponny Pty Ltd",
+    "email": "hello@bugbop.com"
+  },
+  "homepage": "https://bugbop.com/docs/mcp",
+  "repository": "https://github.com/PonnyPtyLtd/bugbop-skills",
+  "license": "MIT",
+  "keywords": ["bug-bounty", "security", "vulnerability-disclosure", "triage"],
+  "logo": ".claude-plugin/icon.png",
+  "mcpServers": "./.mcp.json"
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "bugbop": {
+      "type": "http",
+      "url": "https://bugbop.com/mcp"
+    }
+  }
+}
