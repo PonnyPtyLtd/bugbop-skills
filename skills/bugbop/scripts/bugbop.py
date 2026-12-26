@@ -24,18 +24,39 @@ MAX_WAIT_SECONDS = 65
 MAX_RETRIES = 3
 
 
+def base_url():
+    return os.environ.get("BUGBOP_URL", "https://bugbop.com").rstrip("/")
+
+
+# Report text can try to steer the agent running this, so the token only ever goes to
+# Bugbop. A prefix check can't be fooled by URLs that two parsers read differently.
+def require_bugbop_url(url):
+    if not url.startswith(base_url() + "/"):
+        sys.exit(f"Refusing to send your Bugbop token to {url}: it isn't under {base_url()}")
+
+
+# urllib resends the Authorization header to wherever a redirect points.
+class BugbopOnlyRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        require_bugbop_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+opener = urllib.request.build_opener(BugbopOnlyRedirects)
+
+
 def api_url(path):
-    if path.startswith("http"):
+    if path.startswith(("http://", "https://")):
         return path
-    base = os.environ.get("BUGBOP_URL", "https://bugbop.com").rstrip("/")
     if not path.startswith("/"):
         path = "/" + path
     if not path.startswith("/api/"):
         path = "/api/v1" + path
-    return base + path
+    return base_url() + path
 
 
 def request(method, url, body, token):
+    require_bugbop_url(url)
     for attempt in range(MAX_RETRIES + 1):
         req = urllib.request.Request(url, data=body, method=method)
         req.add_header("Authorization", f"Bearer {token}")
@@ -44,7 +65,7 @@ def request(method, url, body, token):
         if body is not None:
             req.add_header("Content-Type", "application/json")
         try:
-            with urllib.request.urlopen(req) as resp:
+            with opener.open(req) as resp:
                 return resp.status, resp.headers, resp.read()
         except urllib.error.HTTPError as e:
             if e.code == 429 and attempt < MAX_RETRIES:
@@ -69,10 +90,10 @@ def next_link(headers):
 def main():
     parser = argparse.ArgumentParser(description="Call the Bugbop REST API")
     parser.add_argument("method", type=str.upper, choices=["GET", "POST", "PATCH", "DELETE"])
-    parser.add_argument("path", help="e.g. /reports?status=new or a full URL")
+    parser.add_argument("path", help="e.g. /reports?status=new or a full Bugbop URL")
     parser.add_argument("--data", help="JSON body, or @file to read it from a file")
     parser.add_argument("--all", action="store_true", help="follow pagination and return every page")
-    parser.add_argument("--summary", action="store_true", help="one line per report or comment instead of JSON")
+    parser.add_argument("--summary", action="store_true", help="one line per report, comment or access request instead of JSON")
     args = parser.parse_args()
 
     token = os.environ.get("BUGBOP_TOKEN")

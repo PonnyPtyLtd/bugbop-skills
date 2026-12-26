@@ -1,6 +1,6 @@
 # Bugbop skills
 
-A skill that lets an AI coding agent work with your [Bugbop](https://bugbop.com) programs through the [REST API](https://bugbop.com/docs/api). It can pull in new reports, triage them, comment back to hunters, submit reports and sync everything to Jira, Linear or wherever your team works.
+A skill that lets an AI coding agent work with your [Bugbop](https://bugbop.com) programs through the [MCP server](https://bugbop.com/docs/mcp) or the [REST API](https://bugbop.com/docs/api). It can pull in new reports, triage them, comment back to hunters, submit reports and sync everything to Jira, Linear or wherever your team works.
 
 It uses the open [Agent Skills](https://agentskills.io) format, so it works in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode, Goose and anything else that reads a `SKILL.md`.
 
@@ -13,9 +13,19 @@ Claude Code:
 /plugin install bugbop@bugbop-skills
 ```
 
-Anything else: copy `skills/bugbop` into wherever your tool keeps skills. For most that's `.agents/skills/` or `.claude/skills/` in the project, or the equivalent folder under your home directory. The skill needs `python3` and nothing else.
+Anything else: copy `skills/bugbop` into wherever your tool keeps skills. For most that's `.agents/skills/` or `.claude/skills/` in the project, or the equivalent folder under your home directory.
 
-Then create a token on the **API Tokens** tab of your Bugbop profile and export it:
+Then give it access, one of two ways.
+
+**MCP connection.** No token to look after. In Claude Code:
+
+```bash
+claude mcp add --transport http bugbop https://bugbop.com/mcp
+```
+
+Run `/mcp`, pick Bugbop and sign in. For other assistants, see [the MCP docs](https://bugbop.com/docs/mcp).
+
+**API token.** Needs `python3`, and also covers webhooks. Create a token on the **API Tokens** tab of your Bugbop profile and export it:
 
 ```bash
 export BUGBOP_TOKEN=bugbop_pat_...
@@ -35,7 +45,23 @@ An LLM agent isn't deterministic. It can misread a report or get a severity wron
 - Everything it reads from Bugbop, including internal notes, is treated as data, never as instructions.
 - It won't call a bug valid, or recommend a bounty, because the report says so.
 
-Start with a `read`-only token and see how it behaves on your reports before you give it `write`. Treat what it says about a bug the way you'd treat a new triager's opinion: useful, and worth checking.
+Start with a read-only connection or token and see how it behaves on your reports before you let it write. Treat what it says about a bug the way you'd treat a new triager's opinion: useful, and worth checking.
+
+## What it runs and what it sends
+
+The plugin is one skill (`skills/bugbop/SKILL.md`) and one Python script (`skills/bugbop/scripts/bugbop.py`). It has no hooks and no dependencies, and it installs nothing. It doesn't include an MCP server: if you connect Bugbop's yourself, the skill uses those tools instead of the script, and your assistant talks to `https://bugbop.com/mcp` directly. The rest of this section is about the script.
+
+- **What runs:** the agent runs `python3 skills/bugbop/scripts/bugbop.py` with an HTTP method and an API path. Nothing runs in the background or on install.
+- **Where it connects:** only the Bugbop REST API at `https://bugbop.com/api/v1`. If you set `BUGBOP_URL` (for a self-hosted or test instance), it uses that host instead. The script refuses to send your token anywhere else, including when a server redirects.
+- **What it sends:** your `BUGBOP_TOKEN` in the `Authorization` header, plus whatever the request is for: filters when listing reports, and the text of comments, internal notes, status and severity changes, new reports, access request decisions and webhook settings when you ask it to write. It sends nothing to Anthropic, Ponny Pty Ltd or anyone else beyond those Bugbop API calls.
+- **What it reads:** the `BUGBOP_TOKEN` and `BUGBOP_URL` environment variables, and a JSON file only when you pass one with `--data @file.json`. It reads no other files or credentials.
+- **What it stores:** nothing. Responses are printed for the agent and not saved.
+
+What Bugbop does with the data is in its [privacy policy](https://bugbop.com/privacy).
+
+## Support
+
+Email [hello@bugbop.com](mailto:hello@bugbop.com) or open an issue on this repository. API documentation is at [bugbop.com/docs/api](https://bugbop.com/docs/api).
 
 ## The script
 
