@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "bugbop",
-      "description": "Triage, comment on and sync Bugbop bug reports through the Bugbop REST API",
+      "description": "Read, triage and reply to Bugbop bug bounty reports, through Bugbop's MCP server or REST API",
       "source": "./"
     }
   ]

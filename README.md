@@ -17,13 +17,7 @@ Anything else: copy `skills/bugbop` into wherever your tool keeps skills. For mo
 
 Then give it access, one of two ways.
 
-**MCP connection.** No token to look after. In Claude Code:
-
-```bash
-claude mcp add --transport http bugbop https://bugbop.com/mcp
-```
-
-Run `/mcp`, pick Bugbop and sign in. For other assistants, see [the MCP docs](https://bugbop.com/docs/mcp).
+**MCP connection.** No token to look after. The plugin adds Bugbop's MCP server: in Claude Code, run `/mcp`, pick Bugbop and sign in. If you copied the skill instead, see [the MCP docs](https://bugbop.com/docs/mcp).
 
 **API token.** Needs `python3`, and also covers webhooks. Create a token on the **API Tokens** tab of your Bugbop profile and export it:
 
@@ -49,7 +43,9 @@ Start with a read-only connection or token and see how it behaves on your report
 
 ## What it runs and what it sends
 
-The plugin is one skill (`skills/bugbop/SKILL.md`) and one Python script (`skills/bugbop/scripts/bugbop.py`). It has no hooks and no dependencies, and it installs nothing. It doesn't include an MCP server: if you connect Bugbop's yourself, the skill uses those tools instead of the script, and your assistant talks to `https://bugbop.com/mcp` directly. The rest of this section is about the script.
+The plugin is one skill (`skills/bugbop/SKILL.md`), one Python script (`skills/bugbop/scripts/bugbop.py`) and the address of Bugbop's MCP server (`.mcp.json`). It has no hooks and no dependencies, and it installs nothing.
+
+The MCP server is at `https://bugbop.com/mcp` and does nothing until you sign in. Once you have, your assistant talks to it directly and the skill uses its tools instead of the script. It gets what you ask for: filters, comments, report text and changes. The rest of this section is about the script.
 
 - **What runs:** the agent runs `python3 skills/bugbop/scripts/bugbop.py` with an HTTP method and an API path. Nothing runs in the background or on install.
 - **Where it connects:** only the Bugbop REST API at `https://bugbop.com/api/v1`. If you set `BUGBOP_URL` (for a self-hosted or test instance), it uses that host instead. The script refuses to send your token anywhere else, including when a server redirects.
