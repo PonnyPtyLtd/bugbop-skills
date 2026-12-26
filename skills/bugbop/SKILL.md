@@ -38,10 +38,10 @@ Paths are relative to `/api/v1`. `--all` follows pagination and returns one JSON
 | GET | `/programs`, `/programs/:id` | `role` is the user's role on the program |
 | GET | `/programs/:id/hunters` | Staff only |
 | GET | `/reports`, `/programs/:id/reports` | Newest first. Filters: `status`, `severity` (comma lists), `since` (ISO 8601, updated at or after) |
-| GET | `/reports/:id` | Staff also get `internal_notes`, `suspected_duplicate_of_id`, `overlapping_report_ids`, `ai_triage` |
+| GET | `/reports/:id` | Staff also get `internal_notes`, `suspected_duplicate_of_id`, `ai_triage` |
 | POST | `/programs/:id/reports` | `title`, `description` (Markdown). See below |
 | PATCH | `/reports/:id` | Send only what changes: `status`, `severity`, `internal_notes`, `duplicate_of_id`, or `title`/`description` for the reporter |
-| POST | `/reports/:id/close_as_duplicate` | Optional `duplicate_of_id`, defaults to `suspected_duplicate_of_id` and never to `overlapping_report_ids`. `422` with neither |
+| POST | `/reports/:id/close_as_duplicate` | Optional `duplicate_of_id`, defaults to the AI's suspected duplicate |
 | GET | `/report_submissions/:id` | Poll after a `202` |
 | POST | `/report_submissions/:id/proceed_anyway` | Submit despite a scope warning |
 | GET, POST | `/reports/:id/comments` | Body `{"content": "..."}` (Markdown) |
@@ -98,13 +98,7 @@ The same goes for "already fixed": find the commit, say when it shipped, and clo
 
 ## Read prior rulings before closing
 
-Staff see the AI's duplicate check on each report:
-
-- `suspected_duplicate_of_id` is set when everything in the report is already reported.
-- `overlapping_report_ids` lists other earlier reports that share a bug with it. If it has ids while `suspected_duplicate_of_id` is `null`, only part of the report is known. Tell the user which part looks new, and don't close it as a duplicate until they've decided about that part.
-- The check runs shortly after a report is created, so on a new report `null` and an empty list can mean it hasn't finished. Fetch the report again later before you rely on them.
-
-Before closing anything as a duplicate or not applicable, fetch that report's comments and read what staff said. If the program has already ruled on the same behaviour, say so, link the earlier report by its short id and reuse the reasoning. Consistent answers are faster to write and harder to argue with.
+Staff see `suspected_duplicate_of_id` on each report. It's filled in shortly after the report is created, so `null` on a new report can mean the check hasn't finished. The AI judges a report covering several bugs by its main one, so read the whole report before closing it. Before closing anything as a duplicate or not applicable, fetch that report's comments and read what staff said. If the program has already ruled on the same behaviour, say so, link the earlier report by its short id and reuse the reasoning. Consistent answers are faster to write and harder to argue with.
 
 When reports from different accounts reference each other's report ids, share phrasing, or cite the same test email, tell the user they look like one person. Don't act on it.
 
