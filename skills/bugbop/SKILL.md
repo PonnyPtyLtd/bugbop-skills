@@ -35,7 +35,7 @@ Paths are relative to `/api/v1`. `--all` follows pagination and returns one JSON
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/user` | Token owner |
-| GET | `/programs`, `/programs/:id` | `role` is the user's role on the program |
+| GET | `/programs`, `/programs/:id` | `role` is the user's role on the program. A program with `visibility` `link_only` isn't in the list unless the user belongs to it, but opens by the ID in its link |
 | GET | `/programs/:id/hunters` | Staff only |
 | GET | `/reports`, `/programs/:id/reports` | Newest first. Filters: `status`, `severity` (comma lists), `since` (ISO 8601, updated at or after) |
 | GET | `/reports/:id` | Staff also get `internal_notes`, `suspected_duplicate_of_id`, `ai_triage` |
@@ -141,4 +141,4 @@ Work serially, never in parallel. Use `--all` (it asks for 100 per page) rather 
 
 ## Errors
 
-Errors are JSON with a `message`, and validation errors add an `errors` array. `401` means a bad or expired token. `403` means a missing scope, a role that doesn't allow the action, or a suspended account. `404` means it doesn't exist or the user can't see it. `409` means the action doesn't apply in the current state. `422` means validation failed. Report the `message` to the user rather than retrying. A `403` saying the user is blocked from submitting reports to a program means program staff blocked their account there. Tell the user, don't retry, and don't try other routes into the same program. Only staff on that program can lift it. A `403` saying the user can't submit reports until a date means they have 3 or more strikes (reports pushed past the AI scope warning and then closed as not applicable) and are banned from submitting to any program they aren't staff of until then. Tell the user the date and don't retry.
+Errors are JSON with a `message`, and validation errors add an `errors` array. `401` means a bad or expired token. `403` means a missing scope, a role that doesn't allow the action, or a suspended account. `404` means it doesn't exist or the user can't see it. `409` means the action doesn't apply in the current state. `422` means validation failed. A `429` saying a program has had too many reports, or that the user has sent it their limit for the day, is a daily limit on free link-only programs (30 reports a day, 5 per person): tell the user and don't retry until tomorrow. Report the `message` to the user rather than retrying. A `403` saying the user is blocked from submitting reports to a program means program staff blocked their account there. Tell the user, don't retry, and don't try other routes into the same program. Only staff on that program can lift it. A `403` saying the user can't submit reports until a date means they have 3 or more strikes (reports pushed past the AI scope warning and then closed as not applicable) and are banned from submitting to any program they aren't staff of until then. Tell the user the date and don't retry.
