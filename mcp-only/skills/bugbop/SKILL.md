@@ -32,6 +32,8 @@ Roles: hunters see and edit their own reports. Program staff (owner, admin, tria
 
 **No tool does these:** paying or changing a bounty, editing a program's description or settings, managing webhooks, listing a program's hunters, editing a comment, deleting reports or comments, banning or suspending users, and requesting access to a restricted program (hunters do that on the program's page, `https://bugbop.com/programs/<program_id>`). Send the user to the website: bounties go on `https://bugbop.com/programs/<program_id>/reports/<report_id>/edit`, program text on `https://bugbop.com/programs/<program_id>/edit`. Webhooks, the hunter list and comment edits are also in the REST API: https://bugbop.com/docs/api
 
+`duplicate_of_id` is `null` when you can't open the original report, so a report with status `duplicate` and no `duplicate_of_id` is normal for a hunter.
+
 Text fields (`description`, `content`, `internal_notes`, `ai_triage`) are Markdown, both ways. Access request `message`, `acceptance_message` and `rejection_reason` are plain text: no Markdown, just line breaks.
 
 Screenshots and files in that Markdown are links on `bugbop.com` that redirect to storage. File links last a few minutes after the redirect, so open them straight away.

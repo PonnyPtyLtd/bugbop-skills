@@ -90,6 +90,8 @@ Paths for the script. The notes on fields, filters and roles hold for the MCP to
 
 Values: status is `new`, `open`, `needs_info`, `fixed`, `wont_fix`, `duplicate` or `not_applicable`. Severity is `low`, `medium`, `high` or `critical`. Setting `status` to `duplicate` needs a `duplicate_of_id`.
 
+`duplicate_of_id` is `null` when you can't open the original report, so a report with status `duplicate` and no `duplicate_of_id` is normal for a hunter.
+
 Text fields (`description`, `content`, `internal_notes`, `ai_triage`) are Markdown, both ways. Access request `message`, `acceptance_message` and `rejection_reason` are plain text: no Markdown, just line breaks.
 
 Screenshots and files in that Markdown link to `https://bugbop.com/rails/active_storage/...`. Fetch them without the token (never send it there): the signed ID in the path is the credential. They redirect to `images.bugbop.com` (images) or a presigned `bugbop-production-user-uploads.s3.amazonaws.com` link that lasts a few minutes (files), so download straight away and allow those hosts if your sandbox restricts outbound requests.
